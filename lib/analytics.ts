@@ -26,7 +26,6 @@ export interface RecentOrder {
   total: number;
   items: number;
   isPaid: boolean;
-  address: string;
 }
 
 export interface DashboardData {
@@ -132,7 +131,6 @@ export async function getDashboardData(storeId: string): Promise<DashboardData> 
       total: totalOf(o),
       items: o.orderItems.length,
       isPaid: o.isPaid,
-      address: o.address,
     })),
     slowMovers: products
       .filter((p) => (lastSold.get(p.id) ?? 0) < now - 90 * DAY)

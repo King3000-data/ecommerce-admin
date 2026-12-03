@@ -2,11 +2,13 @@ import prismadb from '@/lib/prismadb';
 
 import { ColorForm } from './components/color-form';
 
-const ColorPage = async (props: { params: Promise<{ colorId: string }> }) => {
+const ColorPage = async (props: { params: Promise<{ colorId: string; storeId: string }> }) => {
   const params = await props.params;
-  const color = await prismadb.color.findUnique({
+  const color = await prismadb.color.findFirst({
+    // Only items from the store in the URL.
     where: {
       id: params.colorId,
+      storeId: params.storeId,
     },
   });
 

@@ -1,5 +1,6 @@
 import { format } from "date-fns";
 
+import { getStoreAccess } from "@/lib/access";
 import prismadb from "@/lib/prismadb";
 import { formatter } from "@/lib/utils";
 
@@ -29,6 +30,10 @@ const OrdersPage = async (
     }
   });
 
+  // Visitors to the public demo don't see what real test shoppers typed at checkout.
+  const readOnly = (await getStoreAccess(params.storeId))?.readOnly ?? true;
+  const hidden = 'Hidden in the public demo';
+
   const formattedOrders: OrderColumn[] = orders.map((order) => {
     // One order item is stored per unit, so group them into lines with quantities.
     const lines = new Map<string, { name: string; quantity: number; price: number }>();
@@ -42,8 +47,8 @@ const OrdersPage = async (
     return {
       id: order.id,
       number: order.id.slice(0, 8),
-      phone: order.phone,
-      address: order.address,
+      phone: readOnly && order.phone ? hidden : order.phone,
+      address: readOnly && order.address ? hidden : order.address,
       products: [...lines.values()].map((l) => (l.quantity > 1 ? `${l.name} ×${l.quantity}` : l.name)).join(', '),
       itemCount: order.orderItems.length,
       lines: [...lines.values()].map((l) => ({

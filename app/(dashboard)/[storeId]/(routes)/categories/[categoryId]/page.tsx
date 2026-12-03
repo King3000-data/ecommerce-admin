@@ -8,9 +8,11 @@ const CategoryPage = async (
   }
 ) => {
   const params = await props.params;
-  const category = await prismadb.category.findUnique({
+  const category = await prismadb.category.findFirst({
+    // Only items from the store in the URL.
     where: {
       id: params.categoryId,
+      storeId: params.storeId,
     },
   });
 

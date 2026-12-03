@@ -7,6 +7,7 @@ import type { Color } from '@/lib/generated/prisma/client';
 import { Trash } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
+import { isReadOnlyError, READ_ONLY_MESSAGE } from '@/lib/demo';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useParams, useRouter } from 'next/navigation';
 
@@ -70,7 +71,11 @@ export const ColorForm: React.FC<ColorFormProps> = ({ initialData }) => {
       router.refresh();
       router.push(`/${params.storeId}/colors`);
       toast.success(toastMessage);
-    } catch {
+    } catch (error) {
+      if (isReadOnlyError(error)) {
+        toast.error(READ_ONLY_MESSAGE);
+        return;
+      }
       toast.error('Something went wrong.');
     } finally {
       setLoading(false);
@@ -84,7 +89,11 @@ export const ColorForm: React.FC<ColorFormProps> = ({ initialData }) => {
       router.refresh();
       router.push(`/${params.storeId}/colors`);
       toast.success('Color deleted.');
-    } catch {
+    } catch (error) {
+      if (isReadOnlyError(error)) {
+        toast.error(READ_ONLY_MESSAGE);
+        return;
+      }
       toast.error('Make sure you removed all products using this color first.');
     } finally {
       setLoading(false);

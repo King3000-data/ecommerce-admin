@@ -6,6 +6,7 @@ import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { toast } from "react-hot-toast"
+import { isReadOnlyError, READ_ONLY_MESSAGE } from '@/lib/demo';
 import { Trash } from "lucide-react"
 import type { Category, Color, Image, Product, Size } from '@/lib/generated/prisma/client';
 import { useParams, useRouter } from "next/navigation"
@@ -97,7 +98,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/products`);
       toast.success(toastMessage);
-    } catch {
+    } catch (error) {
+      if (isReadOnlyError(error)) {
+        toast.error(READ_ONLY_MESSAGE);
+        return;
+      }
       toast.error('Something went wrong.');
     } finally {
       setLoading(false);
@@ -111,7 +116,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/products`);
       toast.success('Product deleted.');
-    } catch {
+    } catch (error) {
+      if (isReadOnlyError(error)) {
+        toast.error(READ_ONLY_MESSAGE);
+        return;
+      }
       toast.error('Something went wrong.');
     } finally {
       setLoading(false);

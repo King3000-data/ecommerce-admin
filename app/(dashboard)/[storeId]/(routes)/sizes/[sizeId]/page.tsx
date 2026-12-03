@@ -4,13 +4,15 @@ import { SizeForm } from './components/size-form';
 
 const SizePage = async (
   props: {
-    params: Promise<{ sizeId: string }>;
+    params: Promise<{ sizeId: string; storeId: string }>;
   }
 ) => {
   const params = await props.params;
-  const size = await prismadb.size.findUnique({
+  const size = await prismadb.size.findFirst({
+    // Only items from the store in the URL.
     where: {
       id: params.sizeId,
+      storeId: params.storeId,
     },
   });
 

@@ -16,6 +16,7 @@ An admin dashboard and headless CMS that runs **several online stores from one p
 - **Orders:** searchable table with status badges and an order detail view (lines, quantities, totals, address and phone). Stock is archived automatically when an order is paid.
 - **Public API per store:** `GET /api/{storeId}/products?categoryId=&colorId=&sizeId=&isFeatured=` and similar routes for categories, billboards, sizes and colours, plus `POST /api/{storeId}/checkout`, which takes `{ items: [{ productId, quantity }] }` (or the older `{ productIds }`).
 - **Stripe Checkout and webhook:** the checkout session is created server-side from database prices, never from client input. The webhook verifies Stripe's signature before marking orders paid.
+- **Public read-only demo:** anyone can open the demo store at `/{demoStoreId}` without signing in and browse every page. Saving is blocked in the browser and refused by the API, and shopper phone numbers and addresses are hidden. Set `NEXT_PUBLIC_DEMO_STORE_ID` to change which store is public, or `off` to disable it.
 - **Auth:** Clerk sign-in, protected dashboard routes, and per-request ownership checks on every write.
 - **Responsive app shell:** sidebar navigation with a slide-out menu on phones, a store switcher, and a link to the live storefront.
 - **Light and dark themes** with shadcn/ui and Radix components and Tailwind CSS 4.

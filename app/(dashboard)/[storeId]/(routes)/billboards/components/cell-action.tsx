@@ -3,6 +3,7 @@
 import axios from 'axios';
 import { Copy, Edit, MoreHorizontal, Trash } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { isReadOnlyError, READ_ONLY_MESSAGE } from '@/lib/demo';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -40,7 +41,11 @@ export const CellAction: React.FC<CellActionProps> = ({ data }) => {
       await axios.delete(`/api/${params.storeId}/billboards/${data.id}`);
       router.refresh();
       toast.success('Billboard deleted.');
-    } catch {
+    } catch (error) {
+      if (isReadOnlyError(error)) {
+        toast.error(READ_ONLY_MESSAGE);
+        return;
+      }
       toast.error(
         'Make sure you removed all categories using this billboard first.'
       );

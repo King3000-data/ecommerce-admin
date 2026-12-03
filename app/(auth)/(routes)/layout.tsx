@@ -1,6 +1,8 @@
-import { BarChart3, CreditCard, Database, Layers } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, BarChart3, CreditCard, Database, Eye, Layers } from 'lucide-react';
 
 import { Brand } from '@/components/brand';
+import { DEMO_STORE_ID } from '@/lib/demo';
 
 const features = [
   { icon: Layers, title: 'Multi-store catalogue', body: 'Products, categories, sizes, colours and billboards per store, with image uploads.' },
@@ -20,8 +22,17 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="relative max-w-md">
           <h1 className="text-4xl font-semibold leading-tight tracking-tight">Run an online store from one dashboard.</h1>
           <p className="mt-3 opacity-80">
-            A portfolio project built with Next.js 16, Prisma, Postgres, Clerk and Stripe. Sign up to create your own store and try every feature.
+            A portfolio project built with Next.js 16, Prisma, Postgres, Clerk and Stripe. Explore the demo store without an account, or sign up to
+            create your own and try every feature.
           </p>
+          {DEMO_STORE_ID && (
+            <Link
+              href={`/${DEMO_STORE_ID}`}
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-primary-foreground px-4 py-2.5 text-sm font-semibold text-primary transition hover:opacity-90"
+            >
+              <Eye className="h-4 w-4" /> Explore the live demo <ArrowRight className="h-4 w-4" />
+            </Link>
+          )}
           <ul className="mt-10 grid gap-6 sm:grid-cols-2">
             {features.map(({ icon: Icon, title, body }) => (
               <li key={title}>
@@ -34,7 +45,22 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
         <p className="relative text-xs opacity-60">Demo data only. Payments run in Stripe test mode.</p>
       </div>
-      <div className="flex items-center justify-center p-6">{children}</div>
+      <div className="flex flex-col items-center justify-center gap-6 p-6">
+        {DEMO_STORE_ID && (
+          <Link
+            href={`/${DEMO_STORE_ID}`}
+            className="flex w-full max-w-sm items-center gap-3 rounded-xl border bg-card p-4 text-sm shadow-xs transition hover:bg-muted lg:hidden"
+          >
+            <Eye className="h-5 w-5 shrink-0 text-primary" />
+            <span className="flex-1">
+              <span className="block font-semibold">Just looking?</span>
+              <span className="text-muted-foreground">Explore the demo store without an account.</span>
+            </span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        )}
+        {children}
+      </div>
     </div>
   );
 }

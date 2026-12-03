@@ -9,7 +9,7 @@ import { SidebarNav } from '@/components/sidebar-nav';
 import StoreSwitcher from '@/components/store-switcher';
 import { Button } from '@/components/ui/button';
 
-export function MobileNav({ stores }: { stores: { id: string; name: string }[] }) {
+export function MobileNav({ stores, canCreate }: { stores: { id: string; name: string }[]; canCreate: boolean }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -35,7 +35,7 @@ export function MobileNav({ stores }: { stores: { id: string; name: string }[] }
               </Button>
             </DialogPrimitive.Close>
           </div>
-          <StoreSwitcher items={stores} className="w-full" />
+          <StoreSwitcher items={stores} canCreate={canCreate} className="w-full" />
           <SidebarNav onNavigate={() => setOpen(false)} />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

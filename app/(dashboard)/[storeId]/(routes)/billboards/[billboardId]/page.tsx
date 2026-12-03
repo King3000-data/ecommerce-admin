@@ -4,13 +4,15 @@ import { BillboardForm } from './components/billboard-form';
 
 const BillboardPage = async (
   props: {
-    params: Promise<{ billboardId: string }>;
+    params: Promise<{ billboardId: string; storeId: string }>;
   }
 ) => {
   const params = await props.params;
-  const billboard = await prismadb.billboard.findUnique({
+  const billboard = await prismadb.billboard.findFirst({
+    // Only items from the store in the URL.
     where: {
       id: params.billboardId,
+      storeId: params.storeId,
     },
   });
 
