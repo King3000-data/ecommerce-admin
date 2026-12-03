@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
+import { isReadOnlyError, READ_ONLY_MESSAGE } from '@/lib/demo';
 
 import { useStoreModal } from '@/hooks/use-store-modal';
 import { Modal } from '@/components/ui/modal';
@@ -43,7 +44,11 @@ export const StoreModal = () => {
       const response = await axios.post('/api/stores', values);
 
       window.location.assign(new URL(`/${response.data.id}`, window.location.origin));
-    } catch {
+    } catch (error) {
+      if (isReadOnlyError(error)) {
+        toast.error(READ_ONLY_MESSAGE);
+        return;
+      }
       toast.error('Something went wrong.');
     } finally {
       setLoading(false);

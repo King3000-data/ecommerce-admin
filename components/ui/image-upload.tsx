@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { ImagePlus, Trash } from 'lucide-react';
 import { CldUploadWidget, type CloudinaryUploadWidgetResults } from 'next-cloudinary';
 
+import { useReadOnly } from '@/components/read-only';
 import { Button } from '@/components/ui/button';
 import { useMounted } from '@/hooks/use-mounted';
 
@@ -21,6 +22,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   value,
 }) => {
   const isMounted = useMounted();
+  const readOnly = useReadOnly();
 
   const onUpload = (result: CloudinaryUploadWidgetResults) => {
     if (result.info && typeof result.info !== 'string') {
@@ -66,7 +68,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           return (
             <Button
               type="button"
-              disabled={disabled}
+              disabled={disabled || readOnly}
               variant="secondary"
               onClick={onClick}
             >

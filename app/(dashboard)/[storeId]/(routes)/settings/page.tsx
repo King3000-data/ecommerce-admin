@@ -1,39 +1,23 @@
-import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
 
-import prismadb from '@/lib/prismadb';
+import { getStoreAccess } from '@/lib/access';
 
 import { SettingsForm } from './components/settings-form';
 
-interface SettingsPageProps {
-  params: {
-    storeId: string;
-  };
-}
+export const metadata = { title: 'Settings' };
 
-const SettingsPage: React.FC<SettingsPageProps> = async props => {
-  const params = await props.params;
-  const { userId } = await auth();
+const SettingsPage = async (props: { params: Promise<{ storeId: string }> }) => {
+  const { storeId } = await props.params;
+  const access = await getStoreAccess(storeId);
 
-  if (!userId) {
-    redirect('/sign-in');
-  }
-
-  const store = await prismadb.store.findFirst({
-    where: {
-      id: params.storeId,
-      userId,
-    },
-  });
-
-  if (!store) {
+  if (!access) {
     redirect('/');
   }
 
   return (
     <div className="flex-col">
-      <div className="flex-1 space-y-4 p-8 pt-6">
-        <SettingsForm initialData={store} />
+      <div className="flex-1 space-y-4">
+        <SettingsForm initialData={access.store} />
       </div>
     </div>
   );

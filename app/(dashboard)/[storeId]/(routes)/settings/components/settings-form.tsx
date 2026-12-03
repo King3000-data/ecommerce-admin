@@ -7,6 +7,7 @@ import type { Store } from '@/lib/generated/prisma/client';
 import { Trash } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
+import { isReadOnlyError, READ_ONLY_MESSAGE } from '@/lib/demo';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useParams, useRouter } from 'next/navigation';
 
@@ -55,7 +56,11 @@ export const SettingsForm: React.FC<SettingsFormProps> = ({ initialData }) => {
       await axios.patch(`/api/stores/${params.storeId}`, data);
       router.refresh();
       toast.success('Store updated.');
-    } catch {
+    } catch (error) {
+      if (isReadOnlyError(error)) {
+        toast.error(READ_ONLY_MESSAGE);
+        return;
+      }
       toast.error('Something went wrong.');
     } finally {
       setLoading(false);
@@ -69,7 +74,11 @@ export const SettingsForm: React.FC<SettingsFormProps> = ({ initialData }) => {
       router.refresh();
       router.push('/');
       toast.success('Store deleted.');
-    } catch {
+    } catch (error) {
+      if (isReadOnlyError(error)) {
+        toast.error(READ_ONLY_MESSAGE);
+        return;
+      }
       toast.error('Make sure you removed all products and categories first.');
     } finally {
       setLoading(false);

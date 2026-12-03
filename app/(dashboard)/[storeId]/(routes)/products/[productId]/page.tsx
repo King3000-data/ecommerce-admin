@@ -8,9 +8,11 @@ const ProductPage = async (
   }
 ) => {
   const params = await props.params;
-  const product = await prismadb.product.findUnique({
+  const product = await prismadb.product.findFirst({
+    // Only items from the store in the URL.
     where: {
       id: params.productId,
+      storeId: params.storeId,
     },
     include: {
       images: true,
@@ -37,7 +39,7 @@ const ProductPage = async (
 
   return ( 
     <div className="flex-col">
-      <div className="flex-1 space-y-4 p-8 pt-6">
+      <div className="flex-1 space-y-4">
         <ProductForm 
           categories={categories} 
           colors={colors}

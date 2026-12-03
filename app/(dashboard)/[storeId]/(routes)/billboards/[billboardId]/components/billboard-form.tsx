@@ -7,6 +7,7 @@ import type { Billboard } from '@/lib/generated/prisma/client';
 import { Trash } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
+import { isReadOnlyError, READ_ONLY_MESSAGE } from '@/lib/demo';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useParams, useRouter } from 'next/navigation';
 
@@ -72,7 +73,11 @@ export const BillboardForm: React.FC<BillboardFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/billboards`);
       toast.success(toastMessage);
-    } catch {
+    } catch (error) {
+      if (isReadOnlyError(error)) {
+        toast.error(READ_ONLY_MESSAGE);
+        return;
+      }
       toast.error('Something went wrong.');
     } finally {
       setLoading(false);
@@ -88,7 +93,11 @@ export const BillboardForm: React.FC<BillboardFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/billboards`);
       toast.success('Billboard deleted.');
-    } catch {
+    } catch (error) {
+      if (isReadOnlyError(error)) {
+        toast.error(READ_ONLY_MESSAGE);
+        return;
+      }
       toast.error(
         'Make sure you removed all categories using this billboard first.'
       );

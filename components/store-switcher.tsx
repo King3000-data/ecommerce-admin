@@ -28,11 +28,13 @@ type PopoverTriggerProps = React.ComponentPropsWithoutRef<
 
 interface StoreSwitcherProps extends PopoverTriggerProps {
   items: { id: string; name: string }[];
+  canCreate?: boolean;
 }
 
 export default function StoreSwitcher({
   className,
   items = [],
+  canCreate = true,
 }: StoreSwitcherProps) {
   const storeModal = useStoreModal();
   const params = useParams();
@@ -66,11 +68,11 @@ export default function StoreSwitcher({
           className={cn('w-[200px] justify-between', className)}
         >
           <Store className="mr-2 h-4 w-4" />
-          {currentStore?.label}
+          <span className="truncate">{currentStore?.label}</span>
           <ChevronsUpDown className="ml-auto h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[200px] p-0">
+      <PopoverContent className="w-(--radix-popover-trigger-width) min-w-[200px] p-0">
         <Command>
           <CommandList>
             <CommandInput placeholder="Search store..." />
@@ -96,20 +98,24 @@ export default function StoreSwitcher({
               ))}
             </CommandGroup>
           </CommandList>
-          <CommandSeparator />
-          <CommandList>
-            <CommandGroup>
-              <CommandItem
-                onSelect={() => {
-                  setOpen(false);
-                  storeModal.onOpen();
-                }}
-              >
-                <PlusCircle className="mr-2 h-5 w-5" />
-                Create Store
-              </CommandItem>
-            </CommandGroup>
-          </CommandList>
+          {canCreate && (
+            <>
+              <CommandSeparator />
+              <CommandList>
+                <CommandGroup>
+                  <CommandItem
+                    onSelect={() => {
+                      setOpen(false);
+                      storeModal.onOpen();
+                    }}
+                  >
+                    <PlusCircle className="mr-2 h-5 w-5" />
+                    Create Store
+                  </CommandItem>
+                </CommandGroup>
+              </CommandList>
+            </>
+          )}
         </Command>
       </PopoverContent>
     </Popover>
