@@ -29,21 +29,38 @@ const OrdersPage = async (
     }
   });
 
-  const formattedOrders: OrderColumn[] = orders.map((item) => ({
-    id: item.id,
-    phone: item.phone,
-    address: item.address,
-    products: item.orderItems.map((orderItem) => orderItem.product.name).join(', '),
-    totalPrice: formatter.format(item.orderItems.reduce((total, item) => {
-      return total + Number(item.product.price)
-    }, 0)),
-    isPaid: item.isPaid,
-    createdAt: format(item.createdAt, 'MMMM do, yyyy'),
-  }));
+  const formattedOrders: OrderColumn[] = orders.map((order) => {
+    // One order item is stored per unit, so group them into lines with quantities.
+    const lines = new Map<string, { name: string; quantity: number; price: number }>();
+    for (const item of order.orderItems) {
+      const line = lines.get(item.productId) ?? { name: item.product.name, quantity: 0, price: item.product.price.toNumber() };
+      line.quantity += 1;
+      lines.set(item.productId, line);
+    }
+    const total = order.orderItems.reduce((sum, item) => sum + item.product.price.toNumber(), 0);
+
+    return {
+      id: order.id,
+      number: order.id.slice(0, 8),
+      phone: order.phone,
+      address: order.address,
+      products: [...lines.values()].map((l) => (l.quantity > 1 ? `${l.name} ×${l.quantity}` : l.name)).join(', '),
+      itemCount: order.orderItems.length,
+      lines: [...lines.values()].map((l) => ({
+        name: l.name,
+        quantity: l.quantity,
+        unitPrice: formatter.format(l.price),
+        total: formatter.format(l.price * l.quantity),
+      })),
+      totalPrice: formatter.format(total),
+      isPaid: order.isPaid,
+      createdAt: format(order.createdAt, 'MMM d, yyyy'),
+    };
+  });
 
   return (
     <div className="flex-col">
-      <div className="flex-1 space-y-4 p-8 pt-6">
+      <div className="flex-1 space-y-4">
         <OrderClient data={formattedOrders} />
       </div>
     </div>

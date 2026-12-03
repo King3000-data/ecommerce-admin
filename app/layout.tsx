@@ -1,4 +1,4 @@
-import { Inter } from 'next/font/google';
+import { Geist } from 'next/font/google';
 import { ClerkProvider } from '@clerk/nextjs';
 
 import { ModalProvider } from '@/providers/modal-provider';
@@ -7,11 +7,11 @@ import { ThemeProvider } from '@/providers/theme-provider';
 
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'] });
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist' });
 
 export const metadata = {
-  title: 'Dashboard',
-  description: 'E-Commerce Dashboard',
+  title: { default: 'Store Admin', template: '%s | Store Admin' },
+  description: 'Multi-store e-commerce admin: catalogue, orders and sales analytics, with a public API for the storefront.',
 };
 
 export default async function RootLayout({
@@ -21,8 +21,8 @@ export default async function RootLayout({
 }) {
   return (
     <ClerkProvider>
-      <html lang="en">
-        <body className={inter.className}>
+      <html lang="en" suppressHydrationWarning className={geist.variable}>
+        <body className="font-sans antialiased">
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <ToasterProvider />
             <ModalProvider />

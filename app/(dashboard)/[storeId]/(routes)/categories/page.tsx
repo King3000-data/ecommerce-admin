@@ -28,7 +28,7 @@ const CategoriesPage = async (props: { params: Promise<{ storeId: string }> }) =
 
   return (
     <div className="flex-col">
-      <div className="flex-1 space-y-4 p-8 pt-6">
+      <div className="flex-1 space-y-4">
         <CategoryClient data={formattedCategories} />
       </div>
     </div>

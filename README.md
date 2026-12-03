@@ -12,11 +12,12 @@ An admin dashboard and headless CMS that runs **several online stores from one p
 
 - **Multi-store:** one account can create and switch between stores. All data and API routes are scoped per store.
 - **Catalogue management:** products with multiple images (Cloudinary uploads), categories, sizes, colours, featured and archived flags, and billboards (hero banners) per category.
-- **Sales dashboard:** total revenue, sales count, products in stock, and a monthly revenue chart (Recharts).
-- **Orders:** paid and unpaid orders with items, phone and address. Stock is archived automatically when an order is paid.
-- **Public API per store:** `GET /api/{storeId}/products?categoryId=&colorId=&sizeId=&isFeatured=` and similar routes for categories, billboards, sizes and colours, plus `POST /api/{storeId}/checkout`.
+- **Sales analytics dashboard:** revenue, paid orders and average order value with 30-day trends, a 12-month revenue area chart, orders per month, sales by category, top products, recent orders, and products with no recent sales (Recharts).
+- **Orders:** searchable table with status badges and an order detail view (lines, quantities, totals, address and phone). Stock is archived automatically when an order is paid.
+- **Public API per store:** `GET /api/{storeId}/products?categoryId=&colorId=&sizeId=&isFeatured=` and similar routes for categories, billboards, sizes and colours, plus `POST /api/{storeId}/checkout`, which takes `{ items: [{ productId, quantity }] }` (or the older `{ productIds }`).
 - **Stripe Checkout and webhook:** the checkout session is created server-side from database prices, never from client input. The webhook verifies Stripe's signature before marking orders paid.
 - **Auth:** Clerk sign-in, protected dashboard routes, and per-request ownership checks on every write.
+- **Responsive app shell:** sidebar navigation with a slide-out menu on phones, a store switcher, and a link to the live storefront.
 - **Light and dark themes** with shadcn/ui and Radix components and Tailwind CSS 4.
 
 ## Architecture
@@ -69,6 +70,6 @@ The seed prints the demo store's id. Point the storefront's `NEXT_PUBLIC_API_URL
 
 ## Credits
 
-The core store, category and product structure started from a popular full-stack Next.js course. Multi-store scoping fixes, security hardening, the Postgres migration, demo seeding, the 2026 upgrade and CI are my own additions.
+The core store, category and product structure started from a popular full-stack Next.js course. Multi-store scoping fixes, security hardening, the Postgres migration, demo seeding, the 2026 upgrade, the analytics dashboard and app redesign, and CI are my own additions.
 
 **Jared King**: [portfolio](https://portfolio-jk-xi.vercel.app) · [LinkedIn](https://www.linkedin.com/in/jarednking/)

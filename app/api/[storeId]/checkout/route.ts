@@ -16,16 +16,28 @@ export async function OPTIONS() {
 
 export async function POST(req: Request, props: { params: Promise<{ storeId: string }> }) {
   const params = await props.params;
-  const { productIds } = await req.json();
+  const body = await req.json();
 
-  if (!Array.isArray(productIds) || productIds.length === 0) {
+  // Newer storefronts send { items: [{ productId, quantity }] }; older ones send { productIds }.
+  const requested = new Map<string, number>();
+  if (Array.isArray(body?.items)) {
+    for (const item of body.items) {
+      const id = String(item?.productId ?? '');
+      const quantity = Math.min(10, Math.max(1, Math.floor(Number(item?.quantity) || 1)));
+      if (id) requested.set(id, Math.min(10, (requested.get(id) ?? 0) + quantity));
+    }
+  } else if (Array.isArray(body?.productIds)) {
+    for (const id of body.productIds) requested.set(String(id), 1);
+  }
+
+  if (requested.size === 0) {
     return new NextResponse("Product ids are required", { status: 400, headers: corsHeaders });
   }
 
   // Only products that belong to this store and are still for sale can be bought here.
   const products = await prismadb.product.findMany({
     where: {
-      id: { in: productIds.map(String) },
+      id: { in: [...requested.keys()] },
       storeId: params.storeId,
       isArchived: false,
     },
@@ -36,7 +48,7 @@ export async function POST(req: Request, props: { params: Promise<{ storeId: str
   }
 
   const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = products.map((product) => ({
-    quantity: 1,
+    quantity: requested.get(product.id) ?? 1,
     price_data: {
       currency: "USD",
       product_data: { name: product.name },
@@ -45,14 +57,17 @@ export async function POST(req: Request, props: { params: Promise<{ storeId: str
     },
   }));
 
+  // The schema has one order item per unit, so a quantity of 3 is stored as three items.
   const order = await prismadb.order.create({
     data: {
       storeId: params.storeId,
       isPaid: false,
       orderItems: {
-        create: products.map((product) => ({
-          product: { connect: { id: product.id } },
-        })),
+        create: products.flatMap((product) =>
+          Array.from({ length: requested.get(product.id) ?? 1 }, () => ({
+            product: { connect: { id: product.id } },
+          })),
+        ),
       },
     },
   });
