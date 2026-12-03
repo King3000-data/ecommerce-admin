@@ -27,7 +27,7 @@ type PopoverTriggerProps = React.ComponentPropsWithoutRef<
 >;
 
 interface StoreSwitcherProps extends PopoverTriggerProps {
-  items: Record<string, any>[];
+  items: { id: string; name: string }[];
 }
 
 export default function StoreSwitcher({

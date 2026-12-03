@@ -3,7 +3,7 @@
 import * as z from 'zod';
 import axios from 'axios';
 import { useState } from 'react';
-import { Store } from '@prisma/client';
+import type { Store } from '@/lib/generated/prisma/client';
 import { Trash } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
@@ -55,7 +55,7 @@ export const SettingsForm: React.FC<SettingsFormProps> = ({ initialData }) => {
       await axios.patch(`/api/stores/${params.storeId}`, data);
       router.refresh();
       toast.success('Store updated.');
-    } catch (error) {
+    } catch {
       toast.error('Something went wrong.');
     } finally {
       setLoading(false);
@@ -69,7 +69,7 @@ export const SettingsForm: React.FC<SettingsFormProps> = ({ initialData }) => {
       router.refresh();
       router.push('/');
       toast.success('Store deleted.');
-    } catch (error) {
+    } catch {
       toast.error('Make sure you removed all products and categories first.');
     } finally {
       setLoading(false);

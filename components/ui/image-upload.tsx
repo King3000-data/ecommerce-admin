@@ -1,11 +1,11 @@
 'use client';
 
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
 import { ImagePlus, Trash } from 'lucide-react';
-import { CldUploadWidget } from 'next-cloudinary';
+import { CldUploadWidget, type CloudinaryUploadWidgetResults } from 'next-cloudinary';
 
 import { Button } from '@/components/ui/button';
+import { useMounted } from '@/hooks/use-mounted';
 
 interface ImageUploadProps {
   disabled?: boolean;
@@ -20,14 +20,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   onRemove,
   value,
 }) => {
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useMounted();
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  const onUpload = (result: any) => {
-    onChange(result.info.secure_url);
+  const onUpload = (result: CloudinaryUploadWidgetResults) => {
+    if (result.info && typeof result.info !== 'string') {
+      onChange(result.info.secure_url);
+    }
   };
 
   if (!isMounted) {
@@ -56,7 +54,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           </div>
         ))}
       </div>
-      <CldUploadWidget onUpload={onUpload} uploadPreset="b2lomepe">
+      <CldUploadWidget
+        onSuccess={onUpload}
+        uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}
+      >
         {({ open }) => {
           const onClick = () => {
             open();
