@@ -1,6 +1,6 @@
 import Stripe from 'stripe';
 
+// Uses the API version this SDK release is pinned to.
 export const stripe = new Stripe(process.env.STRIPE_API_KEY!, {
-  apiVersion: '2023-08-16',
   typescript: true,
 });

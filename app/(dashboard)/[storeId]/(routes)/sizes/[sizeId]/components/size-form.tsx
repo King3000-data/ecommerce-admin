@@ -3,7 +3,7 @@
 import * as z from 'zod';
 import axios from 'axios';
 import { useState } from 'react';
-import { Size } from '@prisma/client';
+import type { Size } from '@/lib/generated/prisma/client';
 import { Trash } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
@@ -23,7 +23,6 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { AlertModal } from '@/components/modals/alert-modal';
-import ImageUpload from '@/components/ui/image-upload';
 
 const formSchema = z.object({
   name: z.string().min(1),
@@ -72,7 +71,7 @@ export const SizeForm: React.FC<SizeFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/sizes`);
       toast.success(toastMessage);
-    } catch (error) {
+    } catch {
       toast.error('Something went wrong.');
     } finally {
       setLoading(false);
@@ -88,7 +87,7 @@ export const SizeForm: React.FC<SizeFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/sizes`);
       toast.success('Sizes deleted.');
-    } catch (error) {
+    } catch {
       toast.error(
         'Make sure you removed all products using this size first.'
       );

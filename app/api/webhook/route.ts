@@ -7,7 +7,7 @@ import prismadb from "@/lib/prismadb"
 
 export async function POST(req: Request) {
   const body = await req.text()
-  const signature = headers().get("Stripe-Signature") as string
+  const signature = (await headers()).get("Stripe-Signature") as string
 
   let event: Stripe.Event
 
@@ -17,8 +17,9 @@ export async function POST(req: Request) {
       signature,
       process.env.STRIPE_WEBHOOK_SECRET!
     )
-  } catch (error: any) {
-    return new NextResponse(`Webhook Error: ${error.message}`, { status: 400 })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'invalid signature'
+    return new NextResponse(`Webhook Error: ${message}`, { status: 400 })
   }
 
   const session = event.data.object as Stripe.Checkout.Session;

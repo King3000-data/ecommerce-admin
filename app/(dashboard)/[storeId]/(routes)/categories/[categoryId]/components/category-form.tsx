@@ -3,7 +3,7 @@
 import * as z from 'zod';
 import axios from 'axios';
 import { useState } from 'react';
-import { Billboard, Category } from '@prisma/client';
+import type { Billboard, Category } from '@/lib/generated/prisma/client';
 import { Trash } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
@@ -80,7 +80,7 @@ export const CategoryForm: React.FC<CategoryFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/categories`);
       toast.success(toastMessage);
-    } catch (error) {
+    } catch {
       toast.error('Something went wrong.');
     } finally {
       setLoading(false);
@@ -96,7 +96,7 @@ export const CategoryForm: React.FC<CategoryFormProps> = ({
       router.refresh();
       router.push(`/${params.storeId}/categories`);
       toast.success('Category deleted.');
-    } catch (error) {
+    } catch {
       toast.error(
         'Make sure you removed all products using this category first.'
       );

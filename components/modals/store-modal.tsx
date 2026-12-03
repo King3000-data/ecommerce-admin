@@ -42,8 +42,8 @@ export const StoreModal = () => {
 
       const response = await axios.post('/api/stores', values);
 
-      window.location.assign(`/${response.data.id}`);
-    } catch (error) {
+      window.location.assign(new URL(`/${response.data.id}`, window.location.origin));
+    } catch {
       toast.error('Something went wrong.');
     } finally {
       setLoading(false);

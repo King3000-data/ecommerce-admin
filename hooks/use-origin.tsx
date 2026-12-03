@@ -1,19 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useSyncExternalStore } from 'react';
 
-export const useOrigin = () => {
-  const [mounted, setMounted] = useState(false);
-  const origin =
-    typeof window !== 'undefined' && window.location.origin
-      ? window.location.origin
-      : '';
+const subscribe = () => () => {};
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return '';
-  }
-
-  return origin;
-};
+/** window.location.origin on the client, '' during server rendering. */
+export const useOrigin = () =>
+  useSyncExternalStore(subscribe, () => window.location.origin, () => '');

@@ -40,7 +40,7 @@ export const CellAction: React.FC<CellActionProps> = ({ data }) => {
       await axios.delete(`/api/${params.storeId}/sizes/${data.id}`);
       router.refresh();
       toast.success('Size deleted.');
-    } catch (error) {
+    } catch {
       toast.error(
         'Make sure you removed all products using this size first.'
       );
