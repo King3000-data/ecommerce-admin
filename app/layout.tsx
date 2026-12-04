@@ -10,7 +10,7 @@ import './globals.css';
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist' });
 
 export const metadata = {
-  title: { default: 'Store Admin', template: '%s | Store Admin' },
+  title: { default: 'Vantrel Admin', template: '%s | Vantrel Admin' },
   description: 'Multi-store e-commerce admin: catalogue, orders and sales analytics, with a public API for the storefront.',
 };
 
