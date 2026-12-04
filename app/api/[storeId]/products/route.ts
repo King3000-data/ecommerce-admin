@@ -105,7 +105,7 @@ export async function GET(req: Request, props: { params: Promise<{ storeId: stri
         isArchived: false,
       },
       include: {
-        images: true,
+        images: { orderBy: { createdAt: 'asc' } },
         category: true,
         color: true,
         size: true,

@@ -57,7 +57,7 @@ export async function getDashboardData(storeId: string): Promise<DashboardData> 
     }),
     prismadb.product.findMany({
       where: { storeId, isArchived: false },
-      include: { images: { take: 1 } },
+      include: { images: { take: 1, orderBy: { createdAt: 'asc' } } },
     }),
   ]);
 
