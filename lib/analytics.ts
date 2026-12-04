@@ -71,25 +71,30 @@ export async function getDashboardData(storeId: string): Promise<DashboardData> 
   const sum = (list: typeof paid) => list.reduce((s, o) => s + totalOf(o), 0);
   const aov = (list: typeof paid) => (list.length ? sum(list) / list.length : 0);
 
-  // The last 12 calendar months, oldest first, including empty months.
+  // The last 12 months as rolling one-month windows that end today, oldest first,
+  // so the newest point is a full month instead of a partial calendar month.
   const today = new Date();
-  const months: MonthPoint[] = Array.from({ length: 12 }, (_, i) => {
-    const d = new Date(today.getFullYear(), today.getMonth() - 11 + i, 1);
+  const edge = (i: number) => new Date(today.getFullYear(), today.getMonth() - 11 + i, today.getDate() + 1);
+  const months: (MonthPoint & { start: number; end: number })[] = Array.from({ length: 12 }, (_, i) => {
+    const start = edge(i - 1).getTime();
+    const end = edge(i).getTime();
     return {
-      key: `${d.getFullYear()}-${d.getMonth()}`,
-      label: d.toLocaleString('en-US', { month: 'short' }),
+      key: String(i),
+      label: new Date(end - DAY).toLocaleString('en-US', { month: 'short' }),
       revenue: 0,
       orders: 0,
+      start,
+      end,
     };
   });
-  const byKey = new Map(months.map((m) => [m.key, m]));
+  const monthOf = (t: number) => months.find((m) => t >= m.start && t < m.end);
 
   const productStats = new Map<string, RankedProduct>();
   const categoryStats = new Map<string, number>();
   const lastSold = new Map<string, number>();
 
   for (const order of paid) {
-    const month = byKey.get(`${order.createdAt.getFullYear()}-${order.createdAt.getMonth()}`);
+    const month = monthOf(order.createdAt.getTime());
     if (month) {
       month.revenue += totalOf(order);
       month.orders += 1;
@@ -119,7 +124,7 @@ export async function getDashboardData(storeId: string): Promise<DashboardData> 
       orders: change(last30.length, prev30.length),
       averageOrder: change(aov(last30), aov(prev30)),
     },
-    months: months.map((m) => ({ ...m, revenue: Math.round(m.revenue * 100) / 100 })),
+    months: months.map(({ key, label, revenue, orders }) => ({ key, label, orders, revenue: Math.round(revenue * 100) / 100 })),
     topProducts: [...productStats.values()]
       .sort((a, b) => b.revenue - a.revenue)
       .slice(0, 5)
