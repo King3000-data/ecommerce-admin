@@ -15,7 +15,7 @@ export async function GET(req: Request, props: { params: Promise<{ productId: st
         id: params.productId
       },
       include: {
-        images: true,
+        images: { orderBy: { createdAt: 'asc' } },
         category: true,
         size: true,
         color: true,

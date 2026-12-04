@@ -15,7 +15,7 @@ const ProductPage = async (
       storeId: params.storeId,
     },
     include: {
-      images: true,
+      images: { orderBy: { createdAt: 'asc' } },
     }
   });
 
