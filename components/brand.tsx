@@ -7,7 +7,9 @@ export function Brand() {
       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
         <Store className="h-4 w-4" />
       </span>
-      Store Admin
+      <div>
+        Vantrel <em className="font-normal not-italic opacity-60">Admin</em>
+      </div>
     </Link>
   );
 }
